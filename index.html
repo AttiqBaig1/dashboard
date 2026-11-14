@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Control Room — All Dashboards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  :root{
+    --canvas:#0b0f1a; --panel:#121828; --panel-2:#171f33; --line:rgba(255,255,255,.08);
+    --ink:#e8ecf5; --muted:#8b95ad; --signal:#f5b942; --signal-ink:#1a1204; --good:#34d399; --bad:#f87171;
+    --f-disp:'Unbounded',system-ui,sans-serif; --f-body:'Figtree',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+    --rail:248px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--canvas);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+  a{color:var(--signal)}
+  button{font:inherit;cursor:pointer}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-weight:600;text-decoration:none}
+  .btn:hover{border-color:rgba(245,185,66,.45)}
+  .btn.primary{background:var(--signal);color:var(--signal-ink);border-color:transparent}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+  /* ---------- login ---------- */
+  .gate{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(1000px 600px at 20% -10%,rgba(245,185,66,.12),transparent 60%),var(--canvas)}
+  .gate form{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;gap:16px}
+  .gate h1{font:700 22px var(--f-disp);margin:4px 0 0}
+  .gate p{margin:0;color:var(--muted)}
+  label{display:grid;gap:6px;font-size:13px;font-weight:600}
+  input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0a0e18;color:var(--ink);font:15px var(--f-body)}
+  .err{color:var(--bad);font-size:14px;min-height:20px}
+
+  /* ---------- shell ---------- */
+  .shell{display:grid;grid-template-columns:var(--rail) 1fr;height:100%}
+  .rail{border-right:1px solid var(--line);background:linear-gradient(180deg,#0e1424,#0b0f1a);padding:20px 14px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+  .brand{display:flex;align-items:center;gap:12px;padding:4px 6px}
+  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--signal);color:var(--signal-ink);font:700 15px var(--f-disp)}
+  .brand b{font:700 15px/1.2 var(--f-disp);display:block}
+  .brand small{color:var(--muted);font-size:12px}
+  nav{display:grid;gap:6px}
+  .tab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--ink)}
+  .tab:hover{background:var(--panel)}
+  .tab[aria-selected="true"]{background:var(--panel-2);border-color:rgba(245,185,66,.35)}
+  .tab .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--panel);font-size:18px;flex:none}
+  .tab[aria-selected="true"] .ic{background:var(--signal)}
+  .tab b{display:block;font-weight:700;font-size:14px}
+  .tab small{display:block;color:var(--muted);font-size:12px}
+  .rail-foot{margin-top:auto;display:grid;gap:8px;font-size:13px;color:var(--muted)}
+  .rail-foot button{background:none;border:0;color:var(--muted);text-align:left;padding:6px}
+  .rail-foot button:hover{color:var(--ink)}
+
+  .main{display:flex;flex-direction:column;min-width:0;height:100%}
+  .top{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(11,15,26,.9)}
+  .top h2{font:700 16px var(--f-disp);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .url{font:12px var(--f-mono);color:var(--muted);display:block;font-weight:400;margin-top:2px}
+  .stage{position:relative;flex:1;min-height:0}
+  .pane{position:absolute;inset:0;display:none}
+  .pane.on{display:block}
+  .pane iframe{width:100%;height:100%;border:0;background:var(--canvas)}
+
+  /* ---------- home ---------- */
+  .home{overflow:auto;padding:34px clamp(18px,4vw,48px)}
+  .home h1{font:700 clamp(24px,3.4vw,38px)/1.15 var(--f-disp);margin:0 0 8px}
+  .home h1 em{font-style:normal;color:var(--signal)}
+  .home > p{color:var(--muted);margin:0 0 28px;max-width:640px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:12px;align-content:start}
+  .card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--panel-2);font-size:24px}
+  .card h3{font:700 17px var(--f-disp);margin:0}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .card code{font:12px var(--f-mono);color:var(--ink);background:#0a0e18;padding:3px 7px;border-radius:7px}
+
+  @media (max-width:820px){
+    :root{--rail:0px}
+    .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .rail{flex-direction:row;align-items:center;padding:10px;gap:10px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+    .brand small,.rail-foot,.tab small{display:none}
+    nav{display:flex}
+    .tab{padding:8px}
+    .top .url{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form id="gate-form" autocomplete="on">
+    <div class="brand"><span class="logo">CR</span><div><b>Control Room</b><small>Saare dashboards ek jagah</small></div></div>
+    <h1>Login</h1>
+    <p>Ek password — teeno dashboards khul jayenge.</p>
+    <label for="pw">Master password<input id="pw" name="password" type="password" autocomplete="current-password" autofocus required></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn primary" type="submit" id="go" style="justify-content:center;padding:13px">Kholein</button>
+  </form>
+</div>
+
+<div class="shell" id="app" hidden>
+  <aside class="rail">
+    <div class="brand"><span class="logo">CR</span><div><b>Control Room</b><small>Attiq ke saare tools</small></div></div>
+    <nav role="tablist" aria-label="Dashboards" id="tabs"></nav>
+    <div class="rail-foot">
+      <span>Har tool apni jagah waisa hi chalta hai — yeh sirf ek darwaza hai.</span>
+      <button type="button" id="logout">↩ Logout</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h2 id="title">Home</h2>
+      <button class="btn sm" type="button" id="reload" hidden>↻ Reload</button>
+      <a class="btn sm" id="newtab" target="_blank" rel="noopener" hidden>Naye tab mein ↗</a>
+    </div>
+    <div class="stage" id="stage">
+      <section class="pane on home" id="pane-home" role="tabpanel" aria-label="Home">
+        <h1>Sab kuch <em>ek jagah.</em></h1>
+        <p>Baayein taraf se tool chunein. Ek dafa khula tool tab badalne par bhi wahin rehta hai — aapka bhara hua form ghayab nahi hota.</p>
+        <div class="cards" id="cards"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const VAULT = {"salt":"X/Qkn5jsL6Kr0CSawoEcIA==","iv":"CiVrhF6OC5k8Ekut","ct":"kFbE6yLv34QOnNm0LXg+6/6XZXe9+empekwzCg6jJwTSyRs3tf5bNqqdSvJwWCHHumu8XHrEoBjOxJDWH2VLmaY3pUH8YIyS0clJa25XeC0=","iter":250000};
+
+const TOOLS = [
+  { id: 'landing', name: 'Landing Page Engine', sub: 'Niches, bulk, WordPress', icon: '🚀',
+    url: 'https://attiqbaig1.github.io/landing-page-engine/',
+    desc: 'Name, address aur phone se landing pages — 278 niches, bulk CSV aur WordPress par publish.',
+    extra: [] },
+  { id: 'realtor', name: 'Realtor Demos', sub: 'realtordemos.online', icon: '🏡',
+    url: 'https://realtordemos.online/?dashboard', origin: 'https://realtordemos.online', cred: 'realtor',
+    desc: 'Name, Address, Phone → chhota demo link, jaise realtordemos.online/tania-ariosa.',
+    extra: [['Demo website', 'https://realtordemos.online/']] },
+  { id: 'clinic', name: 'Clinic Demos', sub: 'websitedemos.space', icon: '🩺',
+    url: 'https://websitedemos.space/?dashboard', origin: 'https://websitedemos.space', cred: 'clinic',
+    desc: 'Doctor, qualification, phone, address → websitedemos.space/clinic-ka-naam. 30 niches.',
+    extra: [['Demo website', 'https://websitedemos.space/']] },
+];
+
+const $ = id => document.getElementById(id);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let creds = null;
+
+async function unlock(password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(VAULT.salt), iterations: VAULT.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(VAULT.iv) }, key, b64(VAULT.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function start(c) {
+  creds = c;
+  try { sessionStorage.setItem('cr_creds', JSON.stringify(c)); } catch {}
+  $('gate').hidden = true; $('gate').style.display = 'none';
+  $('app').hidden = false;
+  buildUi();
+  const want = (location.hash || '').slice(1);
+  show(TOOLS.some(t => t.id === want) ? want : 'home');
+}
+
+$('gate-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Check ho raha hai…';
+  try { start(await unlock($('pw').value)); }
+  catch { $('err').textContent = 'Password galat hai. Dobara try karein.'; $('pw').value = ''; $('pw').focus(); }
+  $('go').disabled = false; $('go').textContent = 'Kholein';
+});
+
+$('logout').addEventListener('click', () => {
+  try { sessionStorage.removeItem('cr_creds'); } catch {}
+  location.hash = ''; location.reload();
+});
+
+// ---------- tabs & panes ----------
+let current = 'home';
+function buildUi() {
+  const nav = $('tabs');
+  const all = [{ id: 'home', name: 'Home', sub: 'Overview', icon: '🏠' }, ...TOOLS];
+  nav.innerHTML = '';
+  for (const t of all) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tab'; b.id = 'tab-' + t.id; b.setAttribute('role', 'tab');
+    b.innerHTML = `<span class="ic" aria-hidden="true">${t.icon}</span><span><b>${t.name}</b><small>${t.sub}</small></span>`;
+    b.addEventListener('click', () => show(t.id));
+    nav.appendChild(b);
+  }
+  const cards = $('cards'); cards.innerHTML = '';
+  for (const t of TOOLS) {
+    const d = document.createElement('article'); d.className = 'card';
+    d.innerHTML = `<span class="ic" aria-hidden="true">${t.icon}</span><h3>${t.name}</h3><p>${t.desc}</p>
+      <div class="links"><button class="btn primary sm" type="button">Kholein</button>${t.extra.map(([n, u]) => `<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`;
+    d.querySelector('button').addEventListener('click', () => show(t.id));
+    cards.appendChild(d);
+  }
+}
+
+function paneFor(t) {
+  let p = $('pane-' + t.id);
+  if (p) return p;
+  p = document.createElement('section');
+  p.className = 'pane'; p.id = 'pane-' + t.id; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-label', t.name);
+  const f = document.createElement('iframe');
+  f.title = t.name; f.src = t.url;
+  f.allow = 'clipboard-read; clipboard-write; fullscreen';
+  p.appendChild(f);
+  $('stage').appendChild(p);
+  return p;
+}
+
+function show(id) {
+  current = id;
+  const t = TOOLS.find(x => x.id === id);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.id === 'tab-' + id)));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  if (t) paneFor(t).classList.add('on'); else $('pane-home').classList.add('on');
+  $('title').innerHTML = t ? `${t.icon} ${t.name}<span class="url">${t.url.replace(/^https?:\/\//, '')}</span>` : 'Home';
+  $('reload').hidden = !t; $('newtab').hidden = !t;
+  if (t) $('newtab').href = t.url;
+  history.replaceState(null, '', id === 'home' ? location.pathname : '#' + id);
+  document.title = (t ? t.name + ' · ' : '') + 'Control Room';
+}
+
+$('reload').addEventListener('click', () => {
+  const t = TOOLS.find(x => x.id === current);
+  const f = t && $('pane-' + t.id)?.querySelector('iframe');
+  if (f) f.src = t.url;
+});
+
+// ---------- single sign-on: answer "ready" from the embedded dashboards ----------
+window.addEventListener('message', e => {
+  const t = TOOLS.find(x => x.origin && x.origin === e.origin);
+  if (!t || !creds || !e.data || e.data.type !== 'wds-hub-ready') return;
+  e.source.postMessage({ type: 'wds-hub-login', password: creds[t.cred] }, e.origin);
+});
+
+// stay logged in for this browser tab
+try { const saved = JSON.parse(sessionStorage.getItem('cr_creds') || 'null'); if (saved) start(saved); } catch {}
+</script>
+</body>
+</html>

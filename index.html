@@ -93,7 +93,7 @@
   <form id="gate-form" autocomplete="on">
     <div class="brand"><span class="logo">CR</span><div><b>Control Room</b><small>Saare dashboards ek jagah</small></div></div>
     <h1>Login</h1>
-    <p>Ek password — teeno dashboards khul jayenge.</p>
+    <p>Ek password — saare dashboards khul jayenge.</p>
     <label for="pw">Master password<input id="pw" name="password" type="password" autocomplete="current-password" autofocus required></label>
     <div class="err" id="err" role="alert"></div>
     <button class="btn primary" type="submit" id="go" style="justify-content:center;padding:13px">Kholein</button>
@@ -139,8 +139,12 @@ const TOOLS = [
     extra: [['Demo website', 'https://realtordemos.online/']] },
   { id: 'clinic', name: 'Clinic Demos', sub: 'websitedemos.space', icon: '🩺',
     url: 'https://websitedemos.space/?dashboard', origin: 'https://websitedemos.space', cred: 'clinic',
-    desc: 'Doctor, qualification, phone, address ek baar bharein → har clinic ka 1-6 designs wala link. Client ko chhe designs dikhane ke liye ?v=options link copy karein. 30 niches.',
+    desc: 'Doctor, qualification, phone, address ek baar bharein → har clinic ka 1-6 designs wala link. Client ko chhe designs dikhane ke liye ?v=options link copy karein. 10 niches, har niche ki 5 tayyar H1 headlines.',
     extra: [['Demo website', 'https://websitedemos.space/'], ['6 designs (sample)', 'https://websitedemos.space/attiq-vision-care-eye-hospital?v=options']] },
+  { id: 'sg', name: 'Singapore Landing Engine', sub: 'Home services · 16 niches', icon: '🇸🇬',
+    url: 'https://attiqbaig1.github.io/sg-landing-engine/',
+    desc: 'Singapore home-service businesses: naam, niche, phone, address → clean link (/business-name), bulk CSV aur brandgreaters.online par WordPress publish. Password nahi.',
+    extra: [['Sample page', 'https://attiqbaig1.github.io/sg-landing-engine/ace-plumbing-services']] },
 ];
 
 const $ = id => document.getElementById(id);
